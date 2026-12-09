@@ -1,16 +1,20 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 
 describe('App', () => {
-  it('renders backend ok status when health endpoint succeeds', async () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('renders UrbanCool AI shell and navigation', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue({
-        ok: true,
-        json: async () => ({ status: 'ok' }),
+        ok: false,
+        status: 503,
       }),
     )
 
@@ -26,7 +30,8 @@ describe('App', () => {
       </QueryClientProvider>,
     )
 
-    expect(await screen.findByText('backend: ok')).toBeInTheDocument()
-    vi.unstubAllGlobals()
+    expect(screen.getByText(/UrbanCool/i)).toBeInTheDocument()
+    expect(screen.getAllByText('Monitor').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Make Green').length).toBeGreaterThan(0)
   })
 })
