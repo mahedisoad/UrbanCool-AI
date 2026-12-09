@@ -21,16 +21,24 @@
 
 ## Phase 2: Monitor Frontend (Done)
 - **What was done**:
-  - Implemented `LocationContext` (`localStorage` persistence, GPS once, optional "Follow me" > 2 km).
-  - Implemented `AppShell` (responsive top/bottom nav, dark mode toggle), `LocationBar` (Open-Meteo search, GPS, collapsible Leaflet `MapPicker` with OSM attribution).
-  - Implemented `MonitorPage` with Hero card, `HeatIndexBadge`, `RecommendationCard`s, 4-card Weather grid, `AqiGauge` + 6 pollutants, 24h `ForecastStrip` (Recharts), `SourceBadge` on every card, "Why no O2/CO2?" tooltip, `Skeleton`, `ErrorBox` with retry, and stale indicator.
-  - Added placeholder pages for Make Green, Alerts, and About.
+  - Implemented `LocationContext`, `AppShell`, `LocationBar`, `MapPicker`, `MonitorPage`, `SourceBadge`, `AqiGauge`, `ForecastStrip`, `Skeleton`, `ErrorBox`, and placeholder pages.
 - **Test results**:
-  - `oxlint`: 0 errors (1 Fast Refresh warning on `useLocationContext`).
-  - `npm run build` (`tsc -b && vite build`): passed.
-  - `npm test` (`vitest run`): 7 passed across 3 files (`format.test.ts`, `App.test.tsx`, `MonitorPage.test.tsx` covering A3 error/retry and `Not available` rendering).
-  - Backend live smoke test for A1 & A2 cities (Savar, London, Nairobi, Tokyo, Sao Paulo, Sydney): all 6 returned valid weather, AQI, 24h forecast, and recommendations.
+  - `oxlint`: 0 errors; `npm run build`: passed; `npm test`: 7 passed across 3 files.
+  - Backend live smoke test for A1 & A2 cities (Savar, London, Nairobi, Tokyo, Sao Paulo, Sydney) passed.
+
+## Phase 3: Make Green Backend (Done)
+- **What was done**:
+  - Verified Microsoft Planetary Computer STAC collection & asset names (`sentinel-2-l2a`: `B04`, `B08`, `SCL`; `landsat-c2-l2`: `lwir11`, `qa_pixel`; `esa-worldcover`: `map`).
+  - Installed Python 3.11 geospatial wheels (`pystac-client`, `planetary-computer`, `odc-stac`, `rioxarray`, `xarray`, `numpy`, `shapely`, `pyproj`, `rasterio`).
+  - Implemented `backend/app/services/green/` (`stac.py`, `ndvi.py`, `lst.py`, `landcover.py`, `grid.py`, `scoring.py`, `pipeline.py`) and `backend/app/routers/green.py` (`/api/green/analyze`, `/status/{job_id}`, `/result/{job_id}`, `/export/{job_id}`).
+  - Added disk cache in `CACHE_DIR/green` (7-day TTL) and 120s job timeout.
+- **Test results**:
+  - `ruff check .` passed; `pytest -v`: 27 passed (`test_green_math.py`, `test_green_api.py`, plus all Phase 0/1 tests).
+  - Live Planetary Computer STAC smoke test for Savar `(23.85, 90.26)`:
+    - 1 km (100 cells): `total_s=60.78s` (cold), NDVI min/mean/max `0.0585 / 0.1756 / 0.3748`, LST min/mean/max `34.69 / 36.57 / 38.58 °C`.
+    - 2 km (400 cells): `total_s=45.83s` (`ndvi_s=30.52`, `lst_s=11.78`, `landcover_s=3.26`, `scoring_s=0.27`), NDVI min/mean/max `0.0485 / 0.2168 / 0.5456`, LST min/mean/max `32.31 / 35.7 / 40.23 °C`, Sentinel-2 cloud `10.5%` (14 scenes, `2026-10-12` to `2026-12-06`, 100% valid pixels), Landsat cloud `9.3%` (7 scenes, `2026-09-15` to `2026-12-04`).
+    - 2 km cached repeat: `cached=true`, `wall_s=2.04s` (including 2s polling interval).
 - **Known issues**:
-  - Live interactive browser inspection via Chrome DevTools subagent could not run because local Chrome remote debugging is not enabled (`DevToolsActivePort` missing).
+  - None.
 - **Next step**:
-  - Phase 3: Make Green backend (`stac.py`, `ndvi.py`, `lst.py`, `landcover.py`, `grid.py`, `scoring.py`, `/api/green/*`, disk cache, synthetic & Savar tests).
+  - Phase 4: Make Green frontend (stopped here as requested).
