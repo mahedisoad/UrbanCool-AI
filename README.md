@@ -4,12 +4,12 @@ A free, worldwide web app that shows real environmental conditions for any locat
 
 ## Architecture
 ```text
-[React PWA (Vercel)] --HTTPS--> [FastAPI Backend (Hugging Face Space, Docker)]
+[React PWA (Vercel)] --HTTPS--> [FastAPI Backend (Render Free Docker)]
         |                              |-- Open-Meteo (weather, air quality, geocoding)
         |                              |-- USGS Earthquake Hazards GeoJSON feed
         |                              |-- Microsoft Planetary Computer STAC (Sentinel-2, Landsat, WorldCover)
         |                              |-- Firestore (subscriptions & alert history) + FCM (web push)
-[GitHub Actions cron (15 min)] --POST /api/cron/check (X-Cron-Secret)--> Backend
+[GitHub Actions cron (10 min)] --POST /api/cron/check (X-Cron-Secret)--> Backend
 ```
 
 ## Screenshots
@@ -24,7 +24,7 @@ A free, worldwide web app that shows real environmental conditions for any locat
 - **No O₂ / Local CO₂**: Excluded because there is no reliable free real-time global feed.
 - **Earthquake Notifications**: Relays USGS event feed (`M >= 4.5`) as an event notification, never early warning or prediction.
 - **Tree Cooling**: Make Green identifies priority zones but never promises a specific temperature drop.
-- **Web Push & Free Hosting**: Web push checks your saved location every 15 minutes (no background GPS geofencing). Free Hugging Face Spaces sleep when idle, so the first request may take a few seconds.
+- **Web Push & Free Hosting**: Web push checks your saved location every 10 minutes (no background GPS geofencing). Free Render web services sleep after 15 minutes of inactivity, so the first request after sleep may take 30–60 seconds.
 
 ## Local Development
 

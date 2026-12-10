@@ -26,6 +26,7 @@ Recorded on `2026-12-10` against local Python 3.11.9 backend and React/Vite fron
   - LST min/mean/max: `34.69 / 36.57 / 38.58 °C`
 - **2 km × 2 km (400 cells, uncached)**:
   - `total_s`: `45.83 s` (`ndvi_s`: `30.52 s`, `lst_s`: `11.78 s`, `landcover_s`: `3.26 s`, `scoring_s`: `0.27 s`)
+  - Peak RSS memory (measured via Windows `GetProcessMemoryInfo` on an uncached 2 km Savar run, `53.76 s`): baseline `125.3 MB` -> working set `215.2 MB`, **peak RSS `226.6 MB`** (well under Render free tier `512 MB` RAM limit)
   - NDVI min/mean/max: `0.0485 / 0.2168 / 0.5456` (`valid_pixel_percent`: `100.0%`, `cloud_percent`: `10.5%`, 14 Sentinel-2 scenes `2026-10-12` to `2026-12-06`)
   - LST min/mean/max: `32.31 / 35.7 / 40.23 °C` (`cloud_percent`: `9.3%`, 7 Landsat scenes `2026-09-15` to `2026-12-04`)
 - **2 km × 2 km (cached repeat)**:

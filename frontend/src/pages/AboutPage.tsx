@@ -53,8 +53,8 @@ const LIMITATIONS = [
   'LST is surface temperature (~100 m resolution), not air temperature.',
   'Sentinel-2 optical NDVI can be cloud-limited during monsoon months.',
   'Air quality outside dense monitoring networks is modeled (CAMS).',
-  'Web push cannot track background GPS; alerts check your saved location every 15 minutes.',
-  'Free hosting (Hugging Face Spaces) sleeps when idle, so the first request may take a few seconds.',
+  'Web push cannot track background GPS; alerts check your saved location every 10 minutes.',
+  'Free hosting (Render) sleeps after 15 min idle, so the first request after sleep may take 30–60 seconds.',
 ] as const
 
 export function AboutPage() {
