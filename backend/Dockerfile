@@ -1,10 +1,14 @@
 FROM python:3.11-slim
 
+
 RUN useradd -m -u 1000 user
 WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
+    libexpat1 \
+    libgomp1 \
+    ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --chown=user requirements.txt .
