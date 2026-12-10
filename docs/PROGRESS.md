@@ -28,17 +28,23 @@
 
 ## Phase 3: Make Green Backend (Done)
 - **What was done**:
-  - Verified Microsoft Planetary Computer STAC collection & asset names (`sentinel-2-l2a`: `B04`, `B08`, `SCL`; `landsat-c2-l2`: `lwir11`, `qa_pixel`; `esa-worldcover`: `map`).
-  - Installed Python 3.11 geospatial wheels (`pystac-client`, `planetary-computer`, `odc-stac`, `rioxarray`, `xarray`, `numpy`, `shapely`, `pyproj`, `rasterio`).
-  - Implemented `backend/app/services/green/` (`stac.py`, `ndvi.py`, `lst.py`, `landcover.py`, `grid.py`, `scoring.py`, `pipeline.py`) and `backend/app/routers/green.py` (`/api/green/analyze`, `/status/{job_id}`, `/result/{job_id}`, `/export/{job_id}`).
-  - Added disk cache in `CACHE_DIR/green` (7-day TTL) and 120s job timeout.
+  - Verified Microsoft Planetary Computer STAC collection & asset names (`sentinel-2-l2a`, `landsat-c2-l2`, `esa-worldcover`).
+  - Installed Python 3.11 geospatial wheels and implemented `backend/app/services/green/` (`stac.py`, `ndvi.py`, `lst.py`, `landcover.py`, `grid.py`, `scoring.py`, `pipeline.py`), `backend/app/routers/green.py`, 7-day disk cache, and 120s timeout.
 - **Test results**:
-  - `ruff check .` passed; `pytest -v`: 27 passed (`test_green_math.py`, `test_green_api.py`, plus all Phase 0/1 tests).
-  - Live Planetary Computer STAC smoke test for Savar `(23.85, 90.26)`:
-    - 1 km (100 cells): `total_s=60.78s` (cold), NDVI min/mean/max `0.0585 / 0.1756 / 0.3748`, LST min/mean/max `34.69 / 36.57 / 38.58 °C`.
-    - 2 km (400 cells): `total_s=45.83s` (`ndvi_s=30.52`, `lst_s=11.78`, `landcover_s=3.26`, `scoring_s=0.27`), NDVI min/mean/max `0.0485 / 0.2168 / 0.5456`, LST min/mean/max `32.31 / 35.7 / 40.23 °C`, Sentinel-2 cloud `10.5%` (14 scenes, `2026-10-12` to `2026-12-06`, 100% valid pixels), Landsat cloud `9.3%` (7 scenes, `2026-09-15` to `2026-12-04`).
-    - 2 km cached repeat: `cached=true`, `wall_s=2.04s` (including 2s polling interval).
+  - `ruff check .` passed; `pytest -v`: 27 passed.
+  - Live STAC smoke test for Savar `(23.85, 90.26)` passed (1 km 60.78s, 2 km 45.83s, cached 2.04s).
+
+## Phase 4: Make Green Frontend (Done)
+- **What was done**:
+  - Added Make Green types (`types/green.ts`), constants/legends (`config/greenConstants.ts`), layer color & sorting helpers (`utils/greenLayers.ts`), and API client methods (`startGreenAnalysis`, `fetchGreenStatus`, `fetchGreenResult`, `getGreenExportUrl`).
+  - Built `GreenMap`, `LayerSwitcher` (green class, NDVI, surface temp, priority, land cover), `Legend`, `CellPopup`, `PriorityList` (top 10 + fly-to), `ProgressSteps` (polling `/api/green/status/{job_id}`), `MethodInfoCard` (Sentinel-2 & Landsat dates, cloud %, thermal-span note, `SourceBadge`), and `PlannerPanel` (table + GeoJSON/CSV download).
+  - Wired `MakeGreenPage` to `/green` in `App.tsx`, including 1–4 km box selector, General/Planner toggle, disclaimer, and error/retry state.
+- **Test results**:
+  - `oxlint`: 0 errors (1 Fast Refresh warning on `useLocationContext`).
+  - `npm run build` (`tsc -b && vite build`): passed.
+  - `npm test` (`vitest run`): 12 passed across 5 files (`greenLayers.test.ts`, `MakeGreenPage.test.tsx`, `format.test.ts`, `App.test.tsx`, `MonitorPage.test.tsx`).
+  - Live Savar `(23.85, 90.26)` API & export smoke test passed (`status=done`, `cached=true`, `400` cells, `14` Sentinel-2 dates, `7` Landsat dates, CSV & GeoJSON HTTP 200).
 - **Known issues**:
-  - None.
+  - Interactive browser visual check not run (Chrome remote debugging not enabled).
 - **Next step**:
-  - Phase 4: Make Green frontend (stopped here as requested).
+  - Phase 5: Alerts (stopped here as requested).

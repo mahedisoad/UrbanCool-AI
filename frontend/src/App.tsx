@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom'
 import { LocationProvider } from './context/LocationContext'
+import { MakeGreenPage } from './pages/MakeGreenPage'
 import { MonitorPage } from './pages/MonitorPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
 
@@ -8,15 +9,7 @@ export default function App() {
     <LocationProvider>
       <Routes>
         <Route path="/" element={<MonitorPage />} />
-        <Route
-          path="/green"
-          element={
-            <PlaceholderPage
-              title="Make Green"
-              description="Satellite NDVI, surface temperature, and urban greening priority zones (coming in Phase 4)."
-            />
-          }
-        />
+        <Route path="/green" element={<MakeGreenPage />} />
         <Route
           path="/alerts"
           element={
