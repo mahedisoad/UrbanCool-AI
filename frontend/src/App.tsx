@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom'
 import { LocationProvider } from './context/LocationContext'
+import { AlertsPage } from './pages/AlertsPage'
 import { MakeGreenPage } from './pages/MakeGreenPage'
 import { MonitorPage } from './pages/MonitorPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
@@ -10,15 +11,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<MonitorPage />} />
         <Route path="/green" element={<MakeGreenPage />} />
-        <Route
-          path="/alerts"
-          element={
-            <PlaceholderPage
-              title="Alerts"
-              description="Web push alerts for rain, heatwaves, unhealthy air, and USGS earthquakes (coming in Phase 5)."
-            />
-          }
-        />
+        <Route path="/alerts" element={<AlertsPage />} />
         <Route
           path="/about"
           element={

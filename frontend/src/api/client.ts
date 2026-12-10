@@ -1,4 +1,5 @@
 import { API_BASE_URL, REQUEST_TIMEOUT_MS } from '../config/constants'
+import type { AlertHistoryItem, AlertPrefs, QuakeEvent } from '../types/alerts'
 import type { GreenJobStatus, GreenResult } from '../types/green'
 import type { GeocodeResult, MonitorResponse } from '../types/monitor'
 
@@ -65,4 +66,78 @@ export function getGreenExportUrl(
   format: 'geojson' | 'csv',
 ): string {
   return `${API_BASE_URL}/api/green/export/${jobId}?format=${format}`
+}
+
+export async function subscribeAlerts(payload: {
+  fcm_token: string
+  lat: number
+  lon: number
+  location_name: string
+  prefs: AlertPrefs
+}): Promise<{ token_id: string; status: string }> {
+  const res = await fetch(`${API_BASE_URL}/api/alerts/subscribe`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  if (!res.ok) throw new Error(`Subscribe failed (${res.status})`)
+  return (await res.json()) as { token_id: string; status: string }
+}
+
+export async function updateAlertPrefs(payload: {
+  token_id: string
+  lat?: number
+  lon?: number
+  location_name?: string
+  prefs?: AlertPrefs
+}): Promise<{ status: string }> {
+  const res = await fetch(`${API_BASE_URL}/api/alerts/prefs`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  if (!res.ok) throw new Error(`Update failed (${res.status})`)
+  return (await res.json()) as { status: string }
+}
+
+export async function deleteAlertSubscription(
+  tokenId: string,
+): Promise<{ deleted: boolean }> {
+  const params = new URLSearchParams({ token_id: tokenId })
+  const res = await fetch(`${API_BASE_URL}/api/alerts/subscription?${params}`, {
+    method: 'DELETE',
+  })
+  if (!res.ok) throw new Error(`Delete failed (${res.status})`)
+  return (await res.json()) as { deleted: boolean }
+}
+
+export function fetchAlertHistory(tokenId: string): Promise<AlertHistoryItem[]> {
+  const params = new URLSearchParams({ token_id: tokenId })
+  return fetchJson<AlertHistoryItem[]>(`${API_BASE_URL}/api/alerts/history?${params}`)
+}
+
+export async function sendTestAlert(
+  tokenId: string,
+  locationName: string,
+): Promise<{ status: string }> {
+  const res = await fetch(`${API_BASE_URL}/api/alerts/test`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token_id: tokenId, location_name: locationName }),
+  })
+  if (!res.ok) throw new Error(`Test push failed (${res.status})`)
+  return (await res.json()) as { status: string }
+}
+
+export function fetchQuakes(
+  lat: number,
+  lon: number,
+  radiusKm: number,
+): Promise<QuakeEvent[]> {
+  const params = new URLSearchParams({
+    lat: lat.toFixed(4),
+    lon: lon.toFixed(4),
+    radius_km: String(radiusKm),
+  })
+  return fetchJson<QuakeEvent[]>(`${API_BASE_URL}/api/quakes?${params}`)
 }

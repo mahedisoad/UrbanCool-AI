@@ -9,6 +9,8 @@ class Settings(BaseSettings):
     cron_secret: str = ""
     gemini_api_key: str = ""
     firebase_service_account_json: str = ""
+    firebase_service_account_path: str = ""
+    test_mode: bool = False
     http_timeout_seconds: float = 10.0
 
     model_config = SettingsConfigDict(

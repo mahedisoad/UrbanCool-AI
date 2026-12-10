@@ -36,15 +36,21 @@
 
 ## Phase 4: Make Green Frontend (Done)
 - **What was done**:
-  - Added Make Green types (`types/green.ts`), constants/legends (`config/greenConstants.ts`), layer color & sorting helpers (`utils/greenLayers.ts`), and API client methods (`startGreenAnalysis`, `fetchGreenStatus`, `fetchGreenResult`, `getGreenExportUrl`).
-  - Built `GreenMap`, `LayerSwitcher` (green class, NDVI, surface temp, priority, land cover), `Legend`, `CellPopup`, `PriorityList` (top 10 + fly-to), `ProgressSteps` (polling `/api/green/status/{job_id}`), `MethodInfoCard` (Sentinel-2 & Landsat dates, cloud %, thermal-span note, `SourceBadge`), and `PlannerPanel` (table + GeoJSON/CSV download).
-  - Wired `MakeGreenPage` to `/green` in `App.tsx`, including 1–4 km box selector, General/Planner toggle, disclaimer, and error/retry state.
+  - Built `GreenMap`, `LayerSwitcher`, `Legend`, `CellPopup`, `PriorityList`, `ProgressSteps`, `MethodInfoCard`, `PlannerPanel`, and `MakeGreenPage` at `/green`.
 - **Test results**:
-  - `oxlint`: 0 errors (1 Fast Refresh warning on `useLocationContext`).
-  - `npm run build` (`tsc -b && vite build`): passed.
-  - `npm test` (`vitest run`): 12 passed across 5 files (`greenLayers.test.ts`, `MakeGreenPage.test.tsx`, `format.test.ts`, `App.test.tsx`, `MonitorPage.test.tsx`).
-  - Live Savar `(23.85, 90.26)` API & export smoke test passed (`status=done`, `cached=true`, `400` cells, `14` Sentinel-2 dates, `7` Landsat dates, CSV & GeoJSON HTTP 200).
+  - `oxlint`: 0 errors; `npm run build`: passed; `npm test`: 12 passed across 5 files.
+  - Live Savar `(23.85, 90.26)` API & export smoke test passed.
+
+## Phase 5: Alerts (Done)
+- **What was done**:
+  - Added `firestore.rules` (denies all client access) and `.github/workflows/cron.yml` (15-min schedule calling `/api/cron/check` with `X-Cron-Secret`).
+  - Backend: `firebase_init.py` (loads `FIREBASE_SERVICE_ACCOUNT_PATH` or `FIREBASE_SERVICE_ACCOUNT_JSON`), `store.py` (Firestore subscriptions, cooldowns, history), `push.py` (FCM), `quakes.py` (USGS feed), `alerts_eval.py` (thresholds + `TEST_MODE` + cooldowns/dedupe), `routers/alerts.py` (`/api/alerts/*`, `/api/quakes`), and `routers/cron.py` (`/api/cron/check`).
+  - Frontend: PWA `manifest.webmanifest`, `firebase-messaging-sw.js`, `firebaseMessaging.ts`, `AlertToggleRow.tsx`, `AlertHistory.tsx`, `AlertsPage.tsx` wired to `/alerts`.
+- **Test results**:
+  - `ruff check .` passed; `pytest -v`: **34 passed** (including `test_alerts_eval.py` with mocked time and `test_alerts_api.py` covering A6 cooldown and USGS filtering).
+  - `oxlint`: 0 errors; `npm run build`: passed; `npm test`: **13 passed** across 6 files.
+  - Live Firestore round-trip (`subscribe`, `history`, `delete`) and USGS `/api/quakes` smoke test passed.
 - **Known issues**:
-  - Interactive browser visual check not run (Chrome remote debugging not enabled).
+  - Real FCM push to Chrome on `localhost` could not be triggered autonomously because Chrome remote debugging is not enabled (`DevToolsActivePort` missing); manual browser check steps provided to user.
 - **Next step**:
-  - Phase 5: Alerts (stopped here as requested).
+  - Phase 6: Polish and deploy (stopped here as requested).

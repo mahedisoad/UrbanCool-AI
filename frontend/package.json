@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.7",
+    "firebase": "^13.5.0",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.89.0",
     "react": "^19.3.1",
