@@ -1,10 +1,11 @@
 import json
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
+from app.limiter import limiter
 from app.services.green.pipeline import (
     export_result_csv,
     get_job,
@@ -33,7 +34,8 @@ class JobStatusResponse(BaseModel):
 
 
 @router.post("/analyze", response_model=AnalyzeResponse)
-async def analyze(req: AnalyzeRequest) -> AnalyzeResponse:
+@limiter.limit("10/minute")
+async def analyze(request: Request, req: AnalyzeRequest) -> AnalyzeResponse:
     """Start a Make Green analysis job (max 4 km side)."""
     job_id = await start_analysis_job(req.lat, req.lon, req.size_km)
     return AnalyzeResponse(job_id=job_id)

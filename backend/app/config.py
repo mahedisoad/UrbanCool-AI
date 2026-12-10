@@ -19,5 +19,9 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    def cors_origins(self) -> list[str]:
+        """Parse comma-separated FRONTEND_ORIGIN values."""
+        return [o.strip() for o in self.frontend_origin.split(",") if o.strip()]
+
 
 settings = Settings()
